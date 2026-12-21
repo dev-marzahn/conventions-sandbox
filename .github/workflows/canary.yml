@@ -1,5 +1,5 @@
 name: Canary
-run-name: first canary from e641c70f4cb238989e1297556177e15d455ce49f
+run-name: second canary from e641c70f4cb238989e1297556177e15d455ce49f
 on:
   push:
     branches: [main]
