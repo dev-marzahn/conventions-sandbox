@@ -1,5 +1,5 @@
 name: Canary
-run-name: second canary from f718f0173e3a30e39d063d1cf6dac5204abb9ec6
+run-name: first canary from e641c70f4cb238989e1297556177e15d455ce49f
 on:
   push:
     branches: [main]
@@ -11,12 +11,12 @@ jobs:
   version:
     permissions:
       contents: read
-    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@f718f0173e3a30e39d063d1cf6dac5204abb9ec6
+    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@e641c70f4cb238989e1297556177e15d455ce49f
   publish:
     needs: version
     permissions:
       contents: write
-    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@f718f0173e3a30e39d063d1cf6dac5204abb9ec6
+    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@e641c70f4cb238989e1297556177e15d455ce49f
     with:
       channel: canary
       built-version: ${{ needs.version.outputs.version }}
