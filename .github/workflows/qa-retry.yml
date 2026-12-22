@@ -1,0 +1,12 @@
+name: Retry unacquired jobs
+on:
+  workflow_run:
+    workflows: [QA CNV-156 throwaway]
+    types: [completed]
+permissions: {}
+jobs:
+  retry:
+    permissions:
+      actions: write
+      checks: read
+    uses: dev-marzahn/conventions/.github/workflows/retry-unacquired-jobs.yml@cbf3c65cc525e682879b02f792dc5d7493a82545
