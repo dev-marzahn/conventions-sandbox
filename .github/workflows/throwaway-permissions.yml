@@ -1,0 +1,26 @@
+name: Throwaway permissions probe
+on: workflow_dispatch
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      checks: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: dev-marzahn/conventions
+          ref: main
+          path: .runner-retry
+          sparse-checkout: .github/prerelease
+          persist-credentials: false
+      - shell: bash
+        run: |
+          call() { .runner-retry/.github/prerelease/gh-call.sh probe "$*" api "$@"; }
+          call --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/51087447766/jobs?per_page=100" | jq -c 'map(.jobs[] | {name, run_attempt, conclusion})'
+          call "repos/$GITHUB_REPOSITORY/check-runs/157749199370/annotations?per_page=100" | jq -c 'map(.message)'
+          call "repos/$GITHUB_REPOSITORY/actions/workflows/throwaway-fails.yml/runs?branch=main&per_page=100" | jq -c '.workflow_runs | map(.run_number)'
