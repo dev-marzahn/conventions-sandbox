@@ -1,0 +1,26 @@
+name: Throwaway rerun
+run-name: After attempt ${{ github.event.workflow_run.run_attempt }} of ${{ github.event.workflow_run.id }}
+on:
+  workflow_run:
+    workflows: [Throwaway failing run]
+    types: [completed]
+permissions: {}
+jobs:
+  rerun:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN: ${{ github.event.workflow_run.id }}
+      ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+    steps:
+      - run: |
+          echo "run $RUN ended attempt $ATTEMPT"
+          if [ "$ATTEMPT" -lt 3 ]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/rerun-failed-jobs"
+            echo "reran the failed jobs"
+          else
+            echo "left alone"
+          fi
