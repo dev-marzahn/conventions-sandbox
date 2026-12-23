@@ -2,3 +2,4 @@ services:
   greeter:
     image: busybox:1.37
     command: ["echo", "${GREETING}"]
+x-changed-after-the-nightly-of: 10.0.0
