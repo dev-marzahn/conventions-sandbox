@@ -10,13 +10,13 @@ jobs:
   version:
     permissions:
       contents: read
-    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@65273c8a5b193169212ed32cf10b924544ace39f
+    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@ec08fa32af5070c646af89e10caecb20e8607a1e
   build:
     needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - run: git clone --quiet --depth 1 --revision=65273c8a5b193169212ed32cf10b924544ace39f https://github.com/dev-marzahn/conventions .
+      - run: git clone --quiet --depth 1 --revision=ec08fa32af5070c646af89e10caecb20e8607a1e https://github.com/dev-marzahn/conventions .
       - name: Build the app and check that its canary-only flag is on
         env:
           ORG_GRADLE_PROJECT_conventionsChannel: canary
@@ -27,7 +27,7 @@ jobs:
   smoke:
     permissions:
       contents: read
-    uses: dev-marzahn/conventions/.github/workflows/smoke.yml@65273c8a5b193169212ed32cf10b924544ace39f
+    uses: dev-marzahn/conventions/.github/workflows/smoke.yml@ec08fa32af5070c646af89e10caecb20e8607a1e
     with:
       channel: canary
       application-id: dev.marzahn.conventions.smokefixture
@@ -37,7 +37,7 @@ jobs:
     needs: [version, build, smoke]
     permissions:
       contents: write
-    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@65273c8a5b193169212ed32cf10b924544ace39f
+    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@ec08fa32af5070c646af89e10caecb20e8607a1e
     with:
       channel: canary
       built-version: ${{ needs.version.outputs.version }}
