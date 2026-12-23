@@ -46,6 +46,7 @@ jobs:
       linux-app-task: ':desktopApp:createReleaseDistributable'
       appimage-desktop-entry: desktop/desktopApp/packaging/conventions-sandbox.desktop
       appimage-icon: desktop/desktopApp/packaging/conventions-sandbox.png
+      java-distribution: zulu
       working-directory: desktop
 
   release:
