@@ -1,0 +1,86 @@
+name: Draft routes probe
+run-name: Draft routes, ${{ inputs.step }} ${{ inputs.commit }}
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: prepare makes a draft of the commit, publish tries to release it
+        type: choice
+        options: [prepare, publish]
+        required: true
+      commit:
+        description: The full SHA to release
+        type: string
+        required: true
+permissions: {}
+jobs:
+  probe:
+    name: ${{ inputs.step }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      COMMIT: ${{ inputs.commit }}
+      BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Make a draft while the workflow files are the same
+        if: inputs.step == 'prepare'
+        run: |
+          git diff --exit-code --name-status "$COMMIT" "origin/$BRANCH" -- .github/workflows
+          gh api "repos/$GH_REPO/releases" -f tag_name=probe3-prepared -f "target_commitish=$COMMIT" -F draft=true \
+            --jq '"draft \(.id) target=\(.target_commitish) author=\(.author.login)"' | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Probe
+        if: inputs.step == 'publish'
+        run: |
+          try() {
+            local what=$1 out code=0
+            shift
+            out=$("$@" 2>&1) || code=$?
+            echo "::group::$what: exit $code"
+            echo "$out"
+            echo '::endgroup::'
+            if [ "$code" = 0 ]; then
+              echo "| $what | accepted | $(tr '\n' ' ' <<<"$out") |" >>"$GITHUB_STEP_SUMMARY"
+            else
+              echo "| $what | refused | $(tr '\n' ' ' <<<"$out") |" >>"$GITHUB_STEP_SUMMARY"
+            fi
+          }
+          show='"\(.tag_name) target=\(.target_commitish) draft=\(.draft) author=\(.author.login)"'
+          git config user.name 'Draft routes probe'
+          git config user.email 'probe@example.invalid'
+          git diff --name-status "$COMMIT" "origin/$BRANCH" -- .github/workflows
+          printf '| Call | Result | Answer |\n| --- | --- | --- |\n' >>"$GITHUB_STEP_SUMMARY"
+
+          try 'make a new draft whose target is the commit' \
+            gh api "repos/$GH_REPO/releases" -f tag_name=probe3-new-draft -f "target_commitish=$COMMIT" -F draft=true --jq "$show"
+
+          moved=$(gh api "repos/$GH_REPO/releases" -f tag_name=probe3-moved -F draft=true --jq .id)
+          try 'move a draft of the default branch to the commit' \
+            gh api --method PATCH "repos/$GH_REPO/releases/$moved" -f "target_commitish=$COMMIT" --jq "$show"
+
+          prepared=$(gh api "repos/$GH_REPO/releases?per_page=100" --jq '.[] | select(.draft and .tag_name == "probe3-prepared") | .id')
+          try 'publish the draft an earlier run made, under a new tag name' \
+            gh api --method PATCH "repos/$GH_REPO/releases/$prepared" -f tag_name=probe3-released -F draft=false --jq "$show"
+
+          try 'stable release on a tag that a person made' \
+            gh release create probe2-hand --verify-tag --title 'Token probe' --notes probe
+
+          newest=$(git rev-parse "origin/$BRANCH")
+          git checkout --quiet --detach "$COMMIT"
+          git rm -r -q .github/workflows
+          git checkout "$newest" -- .github/workflows
+          git commit -q -m 'test: the old commit with the newest workflow files'
+          try 'push a tag of a new commit on top, with the newest workflow files' \
+            git push origin HEAD:refs/tags/probe3-side-commit
+
+          {
+            printf '\n### Where the tags ended up\n```\n'
+            git ls-remote --tags origin 'probe[23]-*'
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
