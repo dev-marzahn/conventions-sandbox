@@ -1,0 +1,11 @@
+name: Tag push
+run-name: Started by the tag ${{ github.ref_name }}
+on:
+  push:
+    tags: ['probe2-*']
+permissions: {}
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "$GITHUB_REF $GITHUB_SHA $GITHUB_ACTOR"

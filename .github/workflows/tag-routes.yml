@@ -1,0 +1,86 @@
+name: Tag routes probe
+run-name: Tag routes to ${{ inputs.commit }}
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: The full SHA to tag
+        type: string
+        required: true
+      draft:
+        description: The id of a draft release whose target is that commit
+        type: string
+        required: true
+permissions: {}
+jobs:
+  probe:
+    name: Try each route to a tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      COMMIT: ${{ inputs.commit }}
+      DRAFT: ${{ inputs.draft }}
+      BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Probe
+        run: |
+          try() {
+            local what=$1 out code=0
+            shift
+            out=$("$@" 2>&1) || code=$?
+            echo "::group::$what: exit $code"
+            echo "$out"
+            echo '::endgroup::'
+            if [ "$code" = 0 ]; then
+              echo "| $what | accepted | |" >>"$GITHUB_STEP_SUMMARY"
+            else
+              echo "| $what | refused | $(tr '\n' ' ' <<<"$out") |" >>"$GITHUB_STEP_SUMMARY"
+            fi
+          }
+          git config user.name 'Tag routes probe'
+          git config user.email 'probe@example.invalid'
+          newest=$(git rev-parse "origin/$BRANCH")
+          printf '| Call | Result | Answer |\n| --- | --- | --- |\n' >>"$GITHUB_STEP_SUMMARY"
+
+          try 'tag the newest commit (control)' \
+            gh api "repos/$GH_REPO/git/refs" -f ref=refs/tags/probe2-own-newest -f "sha=$newest" --jq .object.sha
+
+          git tag -a probe2-annotated -m probe "$COMMIT"
+          try 'push an annotated tag of the commit' git push origin refs/tags/probe2-annotated
+
+          object=$(gh api "repos/$GH_REPO/git/tags" -f tag=probe2-object -f message=probe -f "object=$COMMIT" -f type=commit --jq .sha)
+          try 'create a ref to a tag object made over the API' \
+            gh api "repos/$GH_REPO/git/refs" -f ref=refs/tags/probe2-object -f "sha=$object" --jq .object.sha
+
+          repository=$(gh api "repos/$GH_REPO" --jq .node_id)
+          try 'create the tag with GraphQL createRef' \
+            gh api graphql -f query='mutation($r: ID!, $o: GitObjectID!) { createRef(input: {repositoryId: $r, name: "refs/tags/probe2-graphql", oid: $o}) { ref { name } } }' \
+              -f "r=$repository" -f "o=$COMMIT"
+
+          try 'publish a draft release whose target is the commit' \
+            gh api --method PATCH "repos/$GH_REPO/releases/$DRAFT" -F draft=false --jq '"\(.tag_name) draft=\(.draft)"'
+
+          tree=$(GIT_INDEX_FILE=$RUNNER_TEMP/index bash -euc '
+            git read-tree "$1"
+            git rm -r -q --cached .github/workflows
+            git read-tree --prefix=.github/workflows/ "$2:.github/workflows"
+            git write-tree' _ "$COMMIT" "$newest")
+          side=$(git commit-tree "$tree" -p "$COMMIT" -m 'test: the old commit with the newest workflow files')
+          try 'push a tag of a new commit on top, with the newest workflow files' \
+            git push origin "$side:refs/tags/probe2-side-commit"
+
+          try 'stable release on a tag that a person made' \
+            gh release create probe2-hand "$GITHUB_STEP_SUMMARY" --verify-tag --title 'Token probe' --notes probe
+
+          {
+            printf '\n### Where the tags ended up\n```\n'
+            git ls-remote --tags origin 'probe2-*'
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
