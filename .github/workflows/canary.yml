@@ -12,12 +12,12 @@ jobs:
       contents: read
     uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@99e2e8a51a9a8675ce6e72dca4d171d07ab8a428
   build:
-    name: Build for 90 seconds
+    name: Build for 1 seconds
     needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - run: sleep 90
+      - run: sleep 1
   publish:
     needs: [version, build]
     permissions:
