@@ -1,0 +1,47 @@
+name: Repo files canary
+run-name: Repo files canary of ${{ github.sha }}
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: canary
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  version:
+    permissions:
+      contents: read
+    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@5f68e91c5f878b9f3aa0e275f5a92939960717a7
+
+  app-placeholder:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - run: echo "Stands in for the app $VERSION" >conventions-sandbox-app.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: app
+          path: conventions-sandbox-app.txt
+          if-no-files-found: error
+
+  publish:
+    needs: [version, app-placeholder]
+    permissions:
+      contents: write
+    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@5f68e91c5f878b9f3aa0e275f5a92939960717a7
+    with:
+      channel: canary
+      built-version: ${{ needs.version.outputs.version }}
+      assets-artifact: app
+      repo-files: |
+        compose.yml
+        compose.vpn.yml
+        compose.vpn.merged.yml
+        .env.example

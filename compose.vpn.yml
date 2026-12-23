@@ -1,0 +1,6 @@
+services:
+  tunnel:
+    image: busybox:1.37
+    command: ["sleep", "infinity"]
+  greeter:
+    network_mode: service:tunnel
