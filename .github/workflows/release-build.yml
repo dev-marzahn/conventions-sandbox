@@ -1,0 +1,13 @@
+name: Release build
+on:
+  pull_request:
+    branches: [release-build-queue]
+  merge_group:
+permissions: {}
+jobs:
+  release:
+    permissions:
+      contents: read
+    uses: dev-marzahn/conventions/.github/workflows/release-build.yml@a95569b228ec4336472bcd733bb78d2a5fb006cf
+    with:
+      working-directory: sample-app
