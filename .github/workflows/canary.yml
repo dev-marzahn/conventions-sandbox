@@ -10,7 +10,7 @@ jobs:
   version:
     permissions:
       contents: read
-    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@847f3218fb72a10cb26d9e29241f39229b628e66
+    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@99e2e8a51a9a8675ce6e72dca4d171d07ab8a428
   build:
     name: Build for 90 seconds
     needs: version
@@ -22,7 +22,7 @@ jobs:
     needs: [version, build]
     permissions:
       contents: write
-    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@847f3218fb72a10cb26d9e29241f39229b628e66
+    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@99e2e8a51a9a8675ce6e72dca4d171d07ab8a428
     with:
       channel: canary
       built-version: ${{ needs.version.outputs.version }}
