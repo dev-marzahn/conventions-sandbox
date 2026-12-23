@@ -10,19 +10,24 @@ jobs:
   version:
     permissions:
       contents: read
-    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@f539c533cc56d972e609244e7a8fd8510a17d6a6
+    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@df38cf1d58be860111fb04cca498edba774ad369
   build:
-    name: Build for 1 seconds
+    name: Build a text file
     needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - run: sleep 1
+      - run: echo "$GITHUB_SHA" >built-commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: canary-build
+          path: built-commit.txt
   publish:
     needs: [version, build]
     permissions:
       contents: write
-    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@f539c533cc56d972e609244e7a8fd8510a17d6a6
+    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@df38cf1d58be860111fb04cca498edba774ad369
     with:
       channel: canary
       built-version: ${{ needs.version.outputs.version }}
+      assets-artifact: canary-build
