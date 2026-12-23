@@ -1,6 +1,7 @@
 package sample
 
 class Greeting {
-    private val greeting = "hello"
-    val text: String = greeting
+    val text: String = "hello"
+
+    fun loud(): String = text.uppercase()
 }
