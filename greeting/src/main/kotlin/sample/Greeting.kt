@@ -1,5 +1,6 @@
 package sample
 
 class Greeting {
-    val text: String = "goodbye"
+    private val greeting = "hello"
+    val text: String = greeting
 }
