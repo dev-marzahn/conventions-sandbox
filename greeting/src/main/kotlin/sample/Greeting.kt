@@ -1,5 +1,5 @@
 package sample
 
 class Greeting {
-    val text: String = "hello"
+    val text: String = "goodbye"
 }
