@@ -1,0 +1,8 @@
+name: Check without issues permission
+on:
+  pull_request:
+jobs:
+  check:
+    permissions:
+      contents: read
+    uses: dev-marzahn/conventions/.github/workflows/gradle-check.yml@cdcc71e3c1904ba18f2c9735aad7fb0a466ec415
