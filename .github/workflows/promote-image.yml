@@ -39,7 +39,7 @@ jobs:
     permissions:
       packages: write
     env:
-      COMMIT: ${{ needs.check.outputs.commit }}
+      NIGHTLY_RUN_ID: ${{ needs.check.outputs.nightly-run-id }}
       VERSION: ${{ needs.check.outputs.version }}
     outputs:
       digest: ${{ steps.push.outputs.digest }}
@@ -52,7 +52,11 @@ jobs:
         id: push
         run: |
           docker buildx create --use
-          nightly=$(docker buildx imagetools inspect "$IMAGE:nightly-$COMMIT" --format '{{.Manifest.Digest}}')
+          docker buildx imagetools inspect "$IMAGE:nightly-$NIGHTLY_RUN_ID" --format '{{json .}}' >"$RUNNER_TEMP/nightly.json"
+          nightly=$(jq -er .manifest.digest "$RUNNER_TEMP/nightly.json")
+          platforms=$(jq -er '
+            [.image | if has("os") then . else .[] end | [.os, .architecture, .variant // empty] | join("/")] | join(",")
+          ' "$RUNNER_TEMP/nightly.json")
           docker buildx build --provenance=false --metadata-file "$RUNNER_TEMP/image.json" \
             --output "type=image,name=$IMAGE,push-by-digest=true,name-canonical=true,push=true" - <<DOCKERFILE
           FROM $IMAGE@$nightly

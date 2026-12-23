@@ -1,4 +1,4 @@
-name: Nightly build
+name: Nightly
 run-name: Nightly of ${{ github.sha }}
 
 on:
@@ -45,12 +45,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<<"$GH_TOKEN"
-      - name: Push the image under the nightly's commit
+      - name: Push the image under this run's id
         run: |
           docker buildx create --use
-          docker buildx build --push --provenance=false --build-arg "BUILD_VERSION=nightly $VERSION" \
+          docker buildx build --push --provenance=false --platform linux/amd64,linux/arm64 \
+            --build-arg "BUILD_VERSION=nightly $VERSION" \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-            --tag "$IMAGE:nightly-$GITHUB_SHA" .
+            --tag "$IMAGE:nightly-$GITHUB_RUN_ID" .
 
   files:
     needs: [version, test]
