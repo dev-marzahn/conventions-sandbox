@@ -24,7 +24,7 @@ jobs:
     permissions:
       actions: read
       contents: read
-    uses: dev-marzahn/conventions/.github/workflows/promote-nightly.yml@27db5152f9ca40fb51419bfbfc404174a1a160fa
+    uses: dev-marzahn/conventions/.github/workflows/promote-nightly.yml@9a1eafb0ba55342f690923bb723196e24c1ab3e4
     with:
       version: ${{ inputs.version }}
       nightly: ${{ inputs.nightly }}
@@ -53,7 +53,9 @@ jobs:
     needs: [check, files]
     permissions:
       contents: write
-    uses: dev-marzahn/conventions/.github/workflows/publish-promotion.yml@27db5152f9ca40fb51419bfbfc404174a1a160fa
+      id-token: write
+      attestations: write
+    uses: dev-marzahn/conventions/.github/workflows/publish-promotion.yml@9a1eafb0ba55342f690923bb723196e24c1ab3e4
     with:
       commit: ${{ needs.check.outputs.commit }}
       version: ${{ needs.check.outputs.version }}
