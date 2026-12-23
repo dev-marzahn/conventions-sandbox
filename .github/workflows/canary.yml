@@ -10,24 +10,34 @@ jobs:
   version:
     permissions:
       contents: read
-    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@df38cf1d58be860111fb04cca498edba774ad369
+    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@27db5152f9ca40fb51419bfbfc404174a1a160fa
   build:
-    name: Build a text file
     needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - run: echo "$GITHUB_SHA" >built-commit.txt
-      - uses: actions/upload-artifact@v4
-        with:
-          name: canary-build
-          path: built-commit.txt
+      - run: git clone --quiet --depth 1 --revision=27db5152f9ca40fb51419bfbfc404174a1a160fa https://github.com/dev-marzahn/conventions .
+      - name: Build the app and check that its canary-only flag is on
+        env:
+          ORG_GRADLE_PROJECT_conventionsChannel: canary
+        run: |
+          report=$(./gradlew --quiet -p .github/prerelease/flags-fixture run)
+          echo "$report"
+          grep -qxF 'CANARY_ONLY is on' <<<"$report"
+  smoke:
+    permissions:
+      contents: read
+    uses: dev-marzahn/conventions/.github/workflows/smoke.yml@27db5152f9ca40fb51419bfbfc404174a1a160fa
+    with:
+      channel: canary
+      application-id: dev.marzahn.conventions.smokefixture
+      smoke-task: ':walk:connectedSmokeAndroidTest'
+      api-level: '37.0'
   publish:
-    needs: [version, build]
+    needs: [version, build, smoke]
     permissions:
       contents: write
-    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@df38cf1d58be860111fb04cca498edba774ad369
+    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@27db5152f9ca40fb51419bfbfc404174a1a160fa
     with:
       channel: canary
       built-version: ${{ needs.version.outputs.version }}
-      assets-artifact: canary-build
