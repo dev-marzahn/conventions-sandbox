@@ -1,0 +1,19 @@
+name: Vitest without issues permission
+on:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: npm ci --ignore-scripts
+      - name: Compare with the sample's own base branch, as if it were the default one
+        run: git update-ref refs/remotes/origin/main refs/remotes/origin/vitest-flaky-tests-base
+      - uses: dev-marzahn/conventions/.github/flaky-tests@73fadff371b952f09173e9bce643e2bc6a68ca4d
+        with:
+          run: npm test -- --reporter=default --reporter="$FLAKY_TESTS_REPORTER"
