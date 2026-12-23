@@ -1,3 +1,5 @@
 package dev.marzahn.sandbox
 
-class Sample
+class Sample {
+    val change = "queued"
+}
