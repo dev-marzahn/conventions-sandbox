@@ -1,8 +1,0 @@
-services:
-  tunnel:
-    image: busybox:1.37
-    command: ["sleep", "infinity"]
-  greeter:
-    image: busybox:1.37
-    command: ["echo", "${GREETING}"]
-    network_mode: service:tunnel
