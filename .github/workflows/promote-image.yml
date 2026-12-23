@@ -104,4 +104,4 @@ jobs:
           if [ "$(newest_release "$minor.")" = "v$VERSION" ]; then tags+=(--tag "$IMAGE:$minor"); fi
           if [ "$(newest_release "$major.")" = "v$VERSION" ]; then tags+=(--tag "$IMAGE:$major"); fi
           if [ "$(newest_release '')" = "v$VERSION" ]; then tags+=(--tag "$IMAGE:latest"); fi
-          docker buildx imagetools create "${tags[@]}" "$IMAGE@$DIGEST"
+          docker buildx imagetools create --prefer-index=false "${tags[@]}" "$IMAGE@$DIGEST"
