@@ -1,0 +1,40 @@
+name: Repo files tag
+run-name: Repo files release of the tag ${{ github.ref_name }}
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  check:
+    permissions:
+      contents: read
+      issues: write
+    uses: dev-marzahn/conventions/.github/workflows/command-check.yml@5f68e91c5f878b9f3aa0e275f5a92939960717a7
+    with:
+      bun-version: 1.4.4
+      node-version: 24.11.0
+      install: ''
+      run: test -s compose.yml
+
+  release:
+    needs: check
+    permissions:
+      actions: read
+      contents: write
+    uses: dev-marzahn/conventions/.github/workflows/release.yml@5f68e91c5f878b9f3aa0e275f5a92939960717a7
+    with:
+      heavy-test-task: ''
+      lint-task: ''
+      nightly-workflow: ''
+      repo-files: |
+        compose.yml
+        compose.vpn.yml
+        compose.vpn.merged.yml
+        .env.example
