@@ -1,0 +1,59 @@
+name: Desktop release
+run-name: Desktop release ${{ inputs.version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version of the release, X.Y.Z
+        type: string
+        required: true
+      nightly:
+        description: The commit of the nightly; empty takes the current nightly
+        type: string
+        default: ''
+
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  check:
+    permissions:
+      actions: read
+      contents: read
+    uses: dev-marzahn/conventions/.github/workflows/promote-nightly.yml@56661abc571b2f7cc2a7386279ef79c80512cdd0
+    with:
+      version: ${{ inputs.version }}
+      nightly: ${{ inputs.nightly }}
+      nightly-workflow: desktop-nightly.yml
+
+  installers:
+    needs: check
+    permissions:
+      contents: read
+    uses: dev-marzahn/conventions/.github/workflows/desktop-installers.yml@56661abc571b2f7cc2a7386279ef79c80512cdd0
+    with:
+      app-name: conventions-sandbox
+      version: ${{ needs.check.outputs.version }}
+      channel: release
+      commit: ${{ needs.check.outputs.commit }}
+      macos-app-task: ':desktopApp:createReleaseDistributable'
+      msi-task: ':desktopApp:packageReleaseMsi'
+      deb-task: ':desktopApp:packageReleaseDeb'
+      linux-app-task: ':desktopApp:createReleaseDistributable'
+      appimage-desktop-entry: desktop/desktopApp/packaging/conventions-sandbox.desktop
+      appimage-icon: desktop/desktopApp/packaging/conventions-sandbox.png
+      working-directory: desktop
+
+  release:
+    needs: [check, installers]
+    permissions:
+      contents: write
+    uses: dev-marzahn/conventions/.github/workflows/publish-promotion.yml@56661abc571b2f7cc2a7386279ef79c80512cdd0
+    with:
+      commit: ${{ needs.check.outputs.commit }}
+      version: ${{ needs.check.outputs.version }}
+      assets-artifact: desktop-installers-*

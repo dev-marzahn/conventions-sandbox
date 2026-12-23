@@ -1,0 +1,49 @@
+name: Desktop canary
+run-name: Desktop canary of ${{ github.sha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      msi-task:
+        description: The Gradle task that leaves the msi; one that leaves none fails the Windows installer job
+        type: string
+        default: ':desktopApp:packageReleaseMsi'
+
+concurrency:
+  group: canary
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  version:
+    permissions:
+      contents: read
+    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@56661abc571b2f7cc2a7386279ef79c80512cdd0
+
+  installers:
+    needs: version
+    permissions:
+      contents: read
+    uses: dev-marzahn/conventions/.github/workflows/desktop-installers.yml@56661abc571b2f7cc2a7386279ef79c80512cdd0
+    with:
+      app-name: conventions-sandbox
+      version: ${{ needs.version.outputs.version }}
+      channel: canary
+      macos-app-task: ':desktopApp:createReleaseDistributable'
+      msi-task: ${{ inputs.msi-task }}
+      deb-task: ':desktopApp:packageReleaseDeb'
+      linux-app-task: ':desktopApp:createReleaseDistributable'
+      appimage-desktop-entry: desktop/desktopApp/packaging/conventions-sandbox.desktop
+      appimage-icon: desktop/desktopApp/packaging/conventions-sandbox.png
+      working-directory: desktop
+
+  publish:
+    needs: [version, installers]
+    permissions:
+      contents: write
+    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@56661abc571b2f7cc2a7386279ef79c80512cdd0
+    with:
+      channel: canary
+      built-version: ${{ needs.version.outputs.version }}
+      assets-artifact: desktop-installers-*
