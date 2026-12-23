@@ -1,0 +1,19 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "conventions-sandbox",
+    },
+    "packages/library": {
+      "name": "@dev-marzahn/conventions-sandbox",
+      "version": "0.0.0",
+      "bin": {
+        "conventions-sandbox": "./dist/cli.js",
+      },
+    },
+  },
+  "packages": {
+    "@dev-marzahn/conventions-sandbox": ["@dev-marzahn/conventions-sandbox@workspace:packages/library"],
+  }
+}

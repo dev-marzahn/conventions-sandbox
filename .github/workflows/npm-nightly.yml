@@ -1,0 +1,46 @@
+name: npm nightly
+run-name: npm nightly of ${{ github.sha }}
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  version:
+    permissions:
+      contents: read
+    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@b7e2a6ab59654404c442998abecdd94586a2958d
+
+  package:
+    needs: version
+    permissions:
+      contents: read
+    uses: dev-marzahn/conventions/.github/workflows/npm-package.yml@b7e2a6ab59654404c442998abecdd94586a2958d
+    with:
+      package: packages/library
+      version: ${{ needs.version.outputs.version }}
+
+  publish:
+    needs: [version, package]
+    permissions:
+      contents: write
+    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@b7e2a6ab59654404c442998abecdd94586a2958d
+    with:
+      channel: nightly
+      built-version: ${{ needs.version.outputs.version }}
+
+  npm:
+    needs: [package, publish]
+    permissions:
+      contents: read
+      id-token: write
+    uses: dev-marzahn/conventions/.github/workflows/npm-publish.yml@b7e2a6ab59654404c442998abecdd94586a2958d
+    with:
+      channel: nightly
+      version: ${{ needs.package.outputs.version }}
+      dry-run: true

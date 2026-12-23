@@ -1,0 +1,21 @@
+{
+  "name": "@dev-marzahn/conventions-sandbox",
+  "version": "0.0.0",
+  "description": "A test package that is never published",
+  "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dev-marzahn/conventions-sandbox.git",
+    "directory": "packages/library"
+  },
+  "type": "module",
+  "bin": {
+    "conventions-sandbox": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "bun run build.js"
+  }
+}

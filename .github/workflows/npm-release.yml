@@ -1,0 +1,62 @@
+name: npm release
+run-name: npm release ${{ inputs.version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version of the release, X.Y.Z
+        type: string
+        required: true
+      nightly:
+        description: The commit of the nightly; empty takes the current nightly
+        type: string
+        default: ''
+
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  check:
+    permissions:
+      actions: read
+      contents: read
+    uses: dev-marzahn/conventions/.github/workflows/promote-nightly.yml@04200a6232651b60e5f71087f695178ee2959866
+    with:
+      version: ${{ inputs.version }}
+      nightly: ${{ inputs.nightly }}
+      nightly-workflow: npm-nightly.yml
+
+  package:
+    needs: check
+    permissions:
+      contents: read
+    uses: dev-marzahn/conventions/.github/workflows/npm-package.yml@b7e2a6ab59654404c442998abecdd94586a2958d
+    with:
+      package: packages/library
+      version: ${{ needs.check.outputs.version }}
+      commit: ${{ needs.check.outputs.commit }}
+
+  release:
+    needs: [check, package]
+    permissions:
+      contents: write
+    uses: dev-marzahn/conventions/.github/workflows/publish-promotion.yml@04200a6232651b60e5f71087f695178ee2959866
+    with:
+      commit: ${{ needs.check.outputs.commit }}
+      version: ${{ needs.check.outputs.version }}
+
+  npm:
+    needs: [check, package, release]
+    permissions:
+      contents: read
+      id-token: write
+    uses: dev-marzahn/conventions/.github/workflows/npm-publish.yml@b7e2a6ab59654404c442998abecdd94586a2958d
+    with:
+      channel: release
+      version: ${{ needs.package.outputs.version }}
+      commit: ${{ needs.check.outputs.commit }}
+      dry-run: true
