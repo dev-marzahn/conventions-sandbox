@@ -1,4 +1,4 @@
-name: Unused, final name
+name: Unused, first name
 on: workflow_dispatch
 permissions: {}
 jobs:
