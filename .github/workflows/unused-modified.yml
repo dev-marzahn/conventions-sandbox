@@ -1,8 +1,8 @@
-name: Unused, final name
+name: Unused, newest name
 on: workflow_dispatch
 permissions: {}
 jobs:
   unused:
     runs-on: ubuntu-latest
     steps:
-      - run: "true"
+      - run: 'true'
