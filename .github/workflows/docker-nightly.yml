@@ -1,0 +1,84 @@
+name: Docker nightly
+run-name: Docker nightly of ${{ github.sha }}
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  version:
+    permissions:
+      contents: read
+    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@8bcb01d24fe23c2b8f56a109d89f8e0a0544fca6
+
+  images:
+    needs: version
+    permissions:
+      contents: read
+      packages: write
+    uses: dev-marzahn/conventions/.github/workflows/docker-images.yml@8bcb01d24fe23c2b8f56a109d89f8e0a0544fca6
+    with:
+      version: ${{ needs.version.outputs.version }}
+      channel: nightly
+      images: |
+        [
+          {
+            "name": "conventions-sandbox-web",
+            "dockerfile": "docker/web/Dockerfile",
+            "port": 8080,
+            "health-path": "/health",
+            "build-secret-id": "catalog_token"
+          },
+          {
+            "name": "conventions-sandbox-worker",
+            "dockerfile": "docker/worker/Dockerfile"
+          }
+        ]
+    secrets:
+      build-secret: ${{ secrets.CATALOG_TOKEN }}
+
+  test-images:
+    needs: [version, images]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      packages: read
+    env:
+      IMAGES: ${{ needs.images.outputs.images }}
+      EXPECTED: ${{ needs.version.outputs.version }} nightly
+    steps:
+      - name: Log in to GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<<"$GH_TOKEN"
+      - name: Check the version each image reports
+        run: |
+          jq --raw-output '.[] | "\(.image)@\(.digest)"' <<<"$IMAGES" >"$RUNNER_TEMP/images"
+          while read -r image; do
+            reported=$(docker run --rm "$image" report-version)
+            echo "$image reports: $reported"
+            [ "$reported" = "$EXPECTED" ] || { echo "::error::$image must report '$EXPECTED'"; exit 1; }
+          done <"$RUNNER_TEMP/images"
+
+  publish:
+    needs: [version, test-images]
+    permissions:
+      contents: write
+    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@8bcb01d24fe23c2b8f56a109d89f8e0a0544fca6
+    with:
+      channel: nightly
+      built-version: ${{ needs.version.outputs.version }}
+
+  image-tags:
+    needs: publish
+    permissions:
+      contents: read
+      packages: write
+    uses: dev-marzahn/conventions/.github/workflows/tag-docker-images.yml@8bcb01d24fe23c2b8f56a109d89f8e0a0544fca6
+    with:
+      channel: nightly
