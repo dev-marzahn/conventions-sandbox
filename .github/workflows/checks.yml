@@ -1,0 +1,19 @@
+name: Checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  gradle:
+    uses: Dev-Marzahn/conventions/.github/workflows/gradle-check.yml@f7450b51db41d52b9853478c295aefef82ffc417
+  pr-size:
+    uses: Dev-Marzahn/conventions/.github/workflows/pr-size.yml@f7450b51db41d52b9853478c295aefef82ffc417
+    with:
+      limit: 1
+  drift:
+    uses: dev-marzahn/conventions/.github/workflows/drift.yml@104.0.0

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-git clone --quiet --depth 1 --revision="$(<tested-commit)" https://github.com/dev-marzahn/conventions conventions
-exec conventions/gradlew -p conventions/.github/smoke/fixture -PcrashingChannel="$(<crashing-channel)" "$@"
+echo "gradlew $* at $(git rev-parse HEAD), event $GITHUB_EVENT_NAME, event commit $GITHUB_SHA"
+[ "$(git rev-parse HEAD)" = "$GITHUB_SHA" ]
