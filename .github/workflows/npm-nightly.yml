@@ -14,13 +14,13 @@ jobs:
   version:
     permissions:
       contents: read
-    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@b7e2a6ab59654404c442998abecdd94586a2958d
+    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@1428d14942ce41dd74aae6cd158a3f3b0d5ded24
 
   package:
     needs: version
     permissions:
       contents: read
-    uses: dev-marzahn/conventions/.github/workflows/npm-package.yml@b7e2a6ab59654404c442998abecdd94586a2958d
+    uses: dev-marzahn/conventions/.github/workflows/npm-package.yml@1428d14942ce41dd74aae6cd158a3f3b0d5ded24
     with:
       package: packages/library
       version: ${{ needs.version.outputs.version }}
@@ -29,7 +29,7 @@ jobs:
     needs: [version, package]
     permissions:
       contents: write
-    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@b7e2a6ab59654404c442998abecdd94586a2958d
+    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@1428d14942ce41dd74aae6cd158a3f3b0d5ded24
     with:
       channel: nightly
       built-version: ${{ needs.version.outputs.version }}
@@ -39,7 +39,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: dev-marzahn/conventions/.github/workflows/npm-publish.yml@b7e2a6ab59654404c442998abecdd94586a2958d
+    uses: dev-marzahn/conventions/.github/workflows/npm-publish.yml@1428d14942ce41dd74aae6cd158a3f3b0d5ded24
     with:
       channel: nightly
       version: ${{ needs.package.outputs.version }}
