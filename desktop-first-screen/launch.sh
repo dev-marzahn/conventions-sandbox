@@ -114,5 +114,4 @@ echo "| $name | $verdict | ${waited}s | $alive | $errors error lines | $frames F
 echo "::group::Output of $name, started as $program"
 head -c 6000 "$log"
 echo
-find "$home" -mindepth 1 -maxdepth 4 | head -n 20
 echo '::endgroup::'
