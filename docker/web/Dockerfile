@@ -5,4 +5,4 @@ RUN uname -m >/platform
 COPY docker/report-version /usr/local/bin/report-version
 COPY docker/web/www /www
 EXPOSE 8080
-CMD ["sh", "-c", "report-version && exec httpd -f -v -p 8081 -h /www"]
+CMD ["sh", "-c", "report-version && exec httpd -f -v -p 8080 -h /www"]
