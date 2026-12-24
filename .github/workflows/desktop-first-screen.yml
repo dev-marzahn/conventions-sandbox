@@ -1,0 +1,142 @@
+name: Desktop first screen
+
+on:
+  push:
+    branches: [desktop-first-screen]
+
+concurrency:
+  group: desktop-first-screen
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  sample:
+    name: Sample on ${{ matrix.platform.runner }}, ${{ matrix.build.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - { name: macos-arm64, runner: macos-15 }
+          - { name: macos-x64, runner: macos-15-intel }
+          - { name: windows-x64, runner: windows-latest }
+          - { name: linux-x64, runner: ubuntu-latest }
+        build:
+          - { name: unshrunk, type: '' }
+          - { name: shrunk, type: Release }
+    runs-on: ${{ matrix.platform.runner }}
+    timeout-minutes: 45
+    env:
+      APP_NAME: sample
+      LABEL: ${{ matrix.build.name }}
+      PLATFORM: ${{ matrix.platform.name }}
+      MAX_INSTALLER_MB: ''
+      WORKING_DIRECTORY: .github/desktop-installers/sample
+      APPIMAGE_DESKTOP_ENTRY: .github/desktop-installers/sample/packaging/sample.desktop
+      APPIMAGE_ICON: .github/desktop-installers/sample/packaging/sample.png
+      ORG_GRADLE_PROJECT_conventionsVersion: 1.2.3
+      ORG_GRADLE_PROJECT_conventionsPackageVersion: 1.2.3
+      ORG_GRADLE_PROJECT_conventionsChannel: release
+      BUILD_TYPE: ${{ matrix.build.type }}
+      SCENARIOS: draws blank composing-throws-dialog composing-throws-logged composing-throws-silent drawing-throws-silent
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: dev-marzahn/conventions
+          ref: 18e555e
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: sandbox
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: zulu
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb
+      - name: Give the sample its scenarios
+        run: |
+          cp sandbox/desktop-first-screen/sample/Sample.kt \
+            "$WORKING_DIRECTORY/src/main/kotlin/dev/marzahn/conventions/desktopinstallers/Sample.kt"
+          cp sandbox/desktop-first-screen/sample/build.gradle.kts "$WORKING_DIRECTORY/build.gradle.kts"
+          sandbox/desktop-first-screen/build-agent.sh
+      - name: Build the installers
+        run: |
+          build=.github/desktop-installers/build-installer.sh
+          case $RUNNER_OS in
+            macOS) "$build" dmg "create${BUILD_TYPE}Distributable" ;;
+            Windows) "$build" msi "package${BUILD_TYPE}Msi" ;;
+            Linux)
+              "$build" AppImage "create${BUILD_TYPE}Distributable"
+              "$build" deb "package${BUILD_TYPE}Deb"
+              ;;
+          esac
+      - name: Start each installer's app in every scenario
+        run: |
+          under=()
+          if [ "$RUNNER_OS" = Linux ]; then under=(xvfb-run --auto-servernum); fi
+          if [ "$RUNNER_OS" = Linux ] && ! command -v import; then sudo apt-get update && sudo apt-get install --yes imagemagick; fi
+          for installer in "$RUNNER_TEMP"/desktop-installers/*; do
+            for scenario in $SCENARIOS; do
+              INSTALLED="$RUNNER_TEMP/installed-${installer##*.}" SAMPLE_SCENARIO=$scenario \
+                ${under[@]+"${under[@]}"} sandbox/desktop-first-screen/launch.sh "$installer" 40 "$RUNNER_TEMP/results"
+            done
+          done
+          cat "$RUNNER_TEMP/results/results.md" >>"$GITHUB_STEP_SUMMARY"
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: sample-${{ matrix.platform.name }}-${{ matrix.build.name }}
+          path: ${{ runner.temp }}/results
+  released:
+    name: ${{ matrix.app }} on ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { app: gloriana 100.2.0, url: gloriana/releases/download/v100.2.0/gloriana-100.2.0, platform: macos-arm64, runner: macos-15, formats: dmg }
+          - { app: gloriana 100.2.0, url: gloriana/releases/download/v100.2.0/gloriana-100.2.0, platform: macos-x64, runner: macos-15-intel, formats: dmg }
+          - { app: gloriana 100.2.0, url: gloriana/releases/download/v100.2.0/gloriana-100.2.0, platform: windows-x64, runner: windows-latest, formats: msi }
+          - { app: gloriana 100.2.0, url: gloriana/releases/download/v100.2.0/gloriana-100.2.0, platform: linux-x64, runner: ubuntu-latest, formats: deb AppImage }
+          - { app: gloriana 100.3.0, url: gloriana/releases/download/v100.3.0/gloriana-100.3.0, platform: macos-arm64, runner: macos-15, formats: dmg }
+          - { app: gloriana 100.3.0, url: gloriana/releases/download/v100.3.0/gloriana-100.3.0, platform: macos-x64, runner: macos-15-intel, formats: dmg }
+          - { app: gloriana 100.3.0, url: gloriana/releases/download/v100.3.0/gloriana-100.3.0, platform: windows-x64, runner: windows-latest, formats: msi }
+          - { app: gloriana 100.3.0, url: gloriana/releases/download/v100.3.0/gloriana-100.3.0, platform: linux-x64, runner: ubuntu-latest, formats: deb AppImage }
+          - { app: tessera 100.5.0, url: tessera/releases/download/v100.5.0/Tessera-100.5.0, platform: macos-arm64, runner: macos-15, formats: dmg }
+          - { app: tessera 100.5.0, url: tessera/releases/download/v100.5.0/Tessera-100.5.0, platform: macos-x64, runner: macos-15-intel, formats: dmg }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    env:
+      URL: https://github.com/dev-marzahn/${{ matrix.url }}-${{ matrix.platform }}
+      FORMATS: ${{ matrix.formats }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: zulu
+          java-version: '25'
+      - run: desktop-first-screen/build-agent.sh
+      - name: Start the app of each installer
+        run: |
+          under=()
+          if [ "$RUNNER_OS" = Linux ]; then under=(xvfb-run --auto-servernum); fi
+          if [ "$RUNNER_OS" = Linux ] && ! command -v import; then sudo apt-get update && sudo apt-get install --yes imagemagick; fi
+          for format in $FORMATS; do
+            installer=$RUNNER_TEMP/${URL##*/}.$format
+            curl --fail --silent --show-error --location --retry 3 --output "$installer" "$URL.$format"
+            INSTALLED="$RUNNER_TEMP/installed-$format" \
+              ${under[@]+"${under[@]}"} desktop-first-screen/launch.sh "$installer" 90 "$RUNNER_TEMP/results"
+          done
+          cat "$RUNNER_TEMP/results/results.md" >>"$GITHUB_STEP_SUMMARY"
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ matrix.app }}-${{ matrix.platform }}
+          path: ${{ runner.temp }}/results
