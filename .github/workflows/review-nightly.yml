@@ -1,0 +1,27 @@
+name: Review nightly
+run-name: Review nightly of ${{ github.sha }}
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  version:
+    permissions:
+      contents: read
+    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@2c82d459381e013c061c9a38f136c33b7a38bc70
+
+  publish:
+    needs: version
+    permissions:
+      contents: write
+    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@2c82d459381e013c061c9a38f136c33b7a38bc70
+    with:
+      channel: nightly
+      built-version: ${{ needs.version.outputs.version }}
+      repo-files: review-sample.txt
