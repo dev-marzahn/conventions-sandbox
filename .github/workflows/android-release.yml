@@ -24,7 +24,7 @@ jobs:
     permissions:
       actions: read
       contents: read
-    uses: dev-marzahn/conventions/.github/workflows/promote-nightly.yml@70de386a2dd880bfd5a461b98401d03083f23157
+    uses: dev-marzahn/conventions/.github/workflows/promote-nightly.yml@2c82d459381e013c061c9a38f136c33b7a38bc70
     with:
       version: ${{ inputs.version }}
       nightly: ${{ inputs.nightly }}
@@ -34,12 +34,13 @@ jobs:
     needs: check
     permissions:
       contents: read
-    uses: dev-marzahn/conventions/.github/workflows/android-apk.yml@70de386a2dd880bfd5a461b98401d03083f23157
+    uses: dev-marzahn/conventions/.github/workflows/android-apk.yml@2c82d459381e013c061c9a38f136c33b7a38bc70
     with:
       app-name: conventions-sandbox
       version: ${{ needs.check.outputs.version }}
       channel: release
       commit: ${{ needs.check.outputs.commit }}
+      environment: canary
       build-secret-names: SIGNING_ENVIRONMENT
       working-directory: android
     secrets:
@@ -52,8 +53,10 @@ jobs:
   release:
     needs: [check, apk]
     permissions:
+      attestations: write
       contents: write
-    uses: dev-marzahn/conventions/.github/workflows/publish-promotion.yml@70de386a2dd880bfd5a461b98401d03083f23157
+      id-token: write
+    uses: dev-marzahn/conventions/.github/workflows/publish-promotion.yml@2c82d459381e013c061c9a38f136c33b7a38bc70
     with:
       commit: ${{ needs.check.outputs.commit }}
       version: ${{ needs.check.outputs.version }}
