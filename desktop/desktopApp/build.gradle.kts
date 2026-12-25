@@ -24,6 +24,7 @@ compose.desktop {
             targetFormats(TargetFormat.Msi, TargetFormat.Deb)
             packageName = "ConventionsSandbox"
             packageVersion = providers.gradleProperty("conventionsPackageVersion").getOrElse("1.0.0")
+            modules("java.instrument")
         }
     }
 }
