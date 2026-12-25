@@ -1,0 +1,46 @@
+name: Extra files prerelease
+run-name: Extra files ${{ inputs.channel }} of ${{ github.sha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: The prerelease to publish
+        type: choice
+        options: [canary, nightly]
+        required: true
+
+concurrency:
+  group: ${{ inputs.channel }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  version:
+    permissions:
+      contents: read
+    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@caf3182c8377c31c9736c47ea4e8ec0c00ed11a3
+
+  installers:
+    needs: version
+    permissions:
+      contents: read
+    uses: dev-marzahn/conventions/.github/workflows/desktop-installers.yml@caf3182c8377c31c9736c47ea4e8ec0c00ed11a3
+    with:
+      app-name: conventions-sandbox
+      version: ${{ needs.version.outputs.version }}
+      channel: ${{ inputs.channel }}
+      macos-app-task: ':desktopApp:createReleaseDistributable'
+      extra-files: desktop/desktopApp/build/extra files/library source.txt
+      working-directory: desktop
+
+  publish:
+    needs: [version, installers]
+    permissions:
+      contents: write
+    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@caf3182c8377c31c9736c47ea4e8ec0c00ed11a3
+    with:
+      channel: ${{ inputs.channel }}
+      built-version: ${{ needs.version.outputs.version }}
+      assets-artifact: desktop-installers-*
