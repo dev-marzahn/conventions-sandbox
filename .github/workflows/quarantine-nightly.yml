@@ -1,0 +1,37 @@
+name: Quarantine nightly
+run-name: Quarantine nightly of ${{ github.sha }}
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  version:
+    permissions:
+      contents: read
+    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@b92521d35e5bc19e6d30275b77d62683a77c4dbb
+
+  tests:
+    permissions:
+      actions: read
+      contents: read
+    uses: dev-marzahn/conventions/.github/workflows/nightly.yml@b92521d35e5bc19e6d30275b77d62683a77c4dbb
+    with:
+      heavy-test-task: ''
+      lint-task: ''
+      detekt-task: ''
+      working-directory: quarantine
+
+  publish:
+    needs: [version, tests]
+    permissions:
+      contents: write
+    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@b92521d35e5bc19e6d30275b77d62683a77c4dbb
+    with:
+      channel: nightly
+      built-version: ${{ needs.version.outputs.version }}

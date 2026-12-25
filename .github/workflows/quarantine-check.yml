@@ -1,0 +1,17 @@
+name: Quarantine check
+
+on:
+  pull_request:
+    paths:
+      - quarantine/**
+
+permissions: {}
+
+jobs:
+  check:
+    permissions:
+      contents: read
+      issues: write
+    uses: dev-marzahn/conventions/.github/workflows/gradle-check.yml@b92521d35e5bc19e6d30275b77d62683a77c4dbb
+    with:
+      working-directory: quarantine

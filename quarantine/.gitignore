@@ -1,0 +1,4 @@
+conventions/
+.gradle/
+.kotlin/
+build/
