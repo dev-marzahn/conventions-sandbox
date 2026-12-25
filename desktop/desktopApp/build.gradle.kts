@@ -28,17 +28,3 @@ compose.desktop {
         }
     }
 }
-
-val writeLibrarySource = tasks.register("writeLibrarySource") {
-    val version = providers.gradleProperty("conventionsVersion")
-    val librarySource = layout.buildDirectory.file("extra files/library source.txt")
-    inputs.property("version", version)
-    outputs.file(librarySource)
-    doLast {
-        librarySource.get().asFile.writeText("The library source for ${version.get()}\n")
-    }
-}
-
-tasks.named { it == "createReleaseDistributable" }.configureEach {
-    dependsOn(writeLibrarySource)
-}
