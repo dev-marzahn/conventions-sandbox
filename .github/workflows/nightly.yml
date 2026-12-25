@@ -1,4 +1,4 @@
-name: Nightly build
+name: Nightly
 run-name: Nightly of ${{ github.sha }}
 
 on:
@@ -19,7 +19,7 @@ jobs:
   version:
     permissions:
       contents: read
-    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@27db5152f9ca40fb51419bfbfc404174a1a160fa
+    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@cb8736f94da790b146c7d3275a4101438f24a2e0
 
   test:
     runs-on: ubuntu-latest
@@ -84,7 +84,7 @@ jobs:
     needs: [version, image, files]
     permissions:
       contents: write
-    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@27db5152f9ca40fb51419bfbfc404174a1a160fa
+    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@cb8736f94da790b146c7d3275a4101438f24a2e0
     with:
       channel: nightly
       built-version: ${{ needs.version.outputs.version }}
