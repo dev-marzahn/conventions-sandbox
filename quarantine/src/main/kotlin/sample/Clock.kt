@@ -1,5 +1,5 @@
 package sample
 
 class Clock {
-    val hour: Int = 11
+    val hour: Int = 12
 }
