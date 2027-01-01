@@ -1,0 +1,11 @@
+product: jvm/app
+
+dependencies:
+  - org.jetbrains.kotlinx:kotlinx-datetime:0.8.0
+  - androidx.collection:collection:1.4.0: exported
+  - $libs.androidx.annotation
+  - $conventions.kotlinx.coroutines.core
+
+settings:
+  kotlin:
+    version: $conventions.versions.kotlin

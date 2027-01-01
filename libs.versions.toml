@@ -1,0 +1,5 @@
+[versions]
+annotation = "1.8.0"
+
+[libraries]
+androidx-annotation = { module = "androidx.annotation:annotation", version.ref = "annotation" }

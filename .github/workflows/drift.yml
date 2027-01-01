@@ -1,0 +1,7 @@
+name: Drift
+on: workflow_dispatch
+jobs:
+  drift:
+    permissions:
+      contents: read
+    uses: dev-marzahn/conventions/.github/workflows/drift.yml@109.0.0
