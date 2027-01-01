@@ -1,0 +1,82 @@
+name: DMG without Gradle
+
+on:
+  push:
+    branches: [kotlin-dmg]
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  package:
+    name: Package on ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15-intel
+            architecture: x86_64
+          - runner: macos-15
+            architecture: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PROJECT: ${{ github.workspace }}/project
+      DMG: ${{ github.workspace }}/example-${{ matrix.architecture }}.dmg
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: dev-marzahn/kotlin-toolchain
+          ref: v100.0.0
+          path: toolchain
+          sparse-checkout: sources/test-integration/test-projects/compose-desktop-dmg
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: dev-marzahn/conventions
+          ref: 109.1.0
+          path: conventions
+          sparse-checkout: .github/desktop-installers
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: zulu
+          java-version: '25'
+      - name: Prepare the project
+        run: |
+          cp -R toolchain/sources/test-integration/test-projects/compose-desktop-dmg "$PROJECT"
+          gh release download v100.0.0 --repo dev-marzahn/kotlin-toolchain --pattern kotlin --dir "$PROJECT"
+          chmod +x "$PROJECT/kotlin"
+      - name: Package the dmg
+        working-directory: ${{ env.PROJECT }}
+        run: time ./kotlin package --format=dmg
+      - name: Package it again, unchanged
+        working-directory: ${{ env.PROJECT }}
+        run: time ./kotlin package --format=dmg
+      - name: Look at the app's architecture
+        env:
+          ARCHITECTURE: ${{ matrix.architecture }}
+        run: |
+          found=$(find "$PROJECT" -name '*.dmg' -type f)
+          echo "$found"
+          cp "$found" "$DMG"
+          ls -l "$DMG"
+          hdiutil attach "$DMG" -nobrowse -readonly -mountpoint "$RUNNER_TEMP/volume"
+          app="$RUNNER_TEMP/volume/Example App.app"
+          ls "$app/Contents/app"
+          for binary in "$app/Contents/MacOS/Example App" "$app"/Contents/app/*.dylib "$app/Contents/runtime/Contents/Home/lib/server/libjvm.dylib"; do
+            architectures=$(lipo -archs "$binary")
+            echo "${binary##*/}: $architectures"
+            [ "$architectures" = "$ARCHITECTURE" ]
+          done
+          hdiutil detach "$RUNNER_TEMP/volume" -force
+      - name: Verify the signature
+        run: conventions/.github/desktop-installers/verify-signature.sh "$DMG"
+      - name: Start the app
+        run: conventions/.github/desktop-installers/launch/check.sh "$DMG"
