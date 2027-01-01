@@ -14,13 +14,13 @@ jobs:
   version:
     permissions:
       contents: read
-    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@98c3dd84ba187632c103ce40129393f1cd88fb52
+    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@8f75847dde0b8772f45352192ea00b73c2f96949
 
   apk:
     needs: version
     permissions:
       contents: read
-    uses: dev-marzahn/conventions/.github/workflows/android-apk.yml@98c3dd84ba187632c103ce40129393f1cd88fb52
+    uses: dev-marzahn/conventions/.github/workflows/android-apk.yml@8f75847dde0b8772f45352192ea00b73c2f96949
     with:
       app-name: conventions-sandbox
       version: ${{ needs.version.outputs.version }}
@@ -39,7 +39,7 @@ jobs:
     if: needs.apk.outputs.built == 'true'
     permissions:
       contents: write
-    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@98c3dd84ba187632c103ce40129393f1cd88fb52
+    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@8f75847dde0b8772f45352192ea00b73c2f96949
     with:
       channel: canary
       built-version: ${{ needs.version.outputs.version }}
