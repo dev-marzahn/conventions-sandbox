@@ -1,6 +1,7 @@
 # A sample Android app on the Kotlin Toolchain
 
-`.github/workflows/kotlin-android-canary.yml` walks this app on an emulator, then publishes its signed APK as the canary.
-
-The plugins `app-version` and `feature-flags` come from the branch `conventions-maven`. They are built from a commit of
-`dev-marzahn/conventions` that their version names.
+| Workflow in `.github/workflows` | What it does |
+| --- | --- |
+| `kotlin-android-canary.yml` | Walks this app on an emulator, then publishes its signed APK as the canary |
+| `kotlin-android-nightly.yml` | Runs every test and Android Lint, walks the app, then publishes its signed APK as the nightly |
+| `kotlin-android-release.yml` | Builds the APK of a nightly again with the release's version and publishes it as the release |

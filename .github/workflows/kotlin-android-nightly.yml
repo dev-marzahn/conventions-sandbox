@@ -1,0 +1,64 @@
+name: Kotlin Android nightly
+on:
+  schedule:
+    - cron: '15 2 * * *'
+  workflow_dispatch:
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+jobs:
+  tests:
+    permissions:
+      actions: read
+      contents: read
+    uses: dev-marzahn/conventions/.github/workflows/kotlin-nightly.yml@88c139fff1a7223e465085f937ec7490ab8e8124
+    with:
+      device-test-module: device-tests
+      device-api-levels: '[26, "37.0"]'
+      working-directory: kotlin-android
+  version:
+    needs: tests
+    if: needs.tests.outputs.tested == 'true'
+    permissions:
+      contents: read
+    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@88c139fff1a7223e465085f937ec7490ab8e8124
+  apk:
+    needs: version
+    permissions:
+      contents: read
+    uses: dev-marzahn/conventions/.github/workflows/kotlin-android-apk.yml@88c139fff1a7223e465085f937ec7490ab8e8124
+    with:
+      app-name: conventions-sandbox
+      module: app
+      working-directory: kotlin-android
+      version: ${{ needs.version.outputs.version }}
+      channel: nightly
+    secrets:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+  smoke:
+    needs: tests
+    if: needs.tests.outputs.tested == 'true'
+    permissions:
+      contents: read
+    uses: dev-marzahn/conventions/.github/workflows/kotlin-smoke.yml@88c139fff1a7223e465085f937ec7490ab8e8124
+    with:
+      channel: nightly
+      application-id: dev.marzahn.conventions.sandbox.kotlin
+      module: app
+      working-directory: kotlin-android
+      walk-module: walk
+      monkey-events: 500
+  publish:
+    needs: [version, apk, smoke]
+    if: needs.apk.outputs.built == 'true'
+    permissions:
+      contents: write
+    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@88c139fff1a7223e465085f937ec7490ab8e8124
+    with:
+      channel: nightly
+      built-version: ${{ needs.version.outputs.version }}
+      assets-artifact: android-apk
+      required-assets: conventions-sandbox-nightly.apk

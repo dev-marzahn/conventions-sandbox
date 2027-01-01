@@ -9,3 +9,6 @@ settings:
   android:
     namespace: dev.marzahn.conventions.sandbox.kotlin.walk
     minSdk: 26
+
+plugins:
+  detekt: enabled

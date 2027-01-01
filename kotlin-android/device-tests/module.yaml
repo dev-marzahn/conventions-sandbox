@@ -1,0 +1,15 @@
+product: android/test
+testedApp: ../app
+
+dependencies:
+  - $conventions.androidx.test.ext.junit
+  - $conventions.androidx.test.runner
+  - $conventions.androidx.test.uiautomator
+
+settings:
+  android:
+    namespace: dev.marzahn.conventions.sandbox.kotlin.devicetests
+    minSdk: 26
+
+plugins:
+  detekt: enabled

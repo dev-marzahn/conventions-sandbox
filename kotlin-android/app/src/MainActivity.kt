@@ -14,10 +14,8 @@ class MainActivity : Activity() {
             text = "About"
             isAllCaps = false
             gravity = Gravity.CENTER
-            setOnClickListener { text = "Version ${AppVersion.NAME}, $lights" }
+            setOnClickListener { text = aboutText(AppVersion.NAME, Features.LIGHTS) }
         }
         setContentView(about)
     }
-
-    private val lights = if (Features.LIGHTS) "lights on" else "lights off"
 }
