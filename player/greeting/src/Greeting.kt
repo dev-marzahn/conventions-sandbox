@@ -1,3 +1,3 @@
 package sample
 
-fun greeting(): String = "Hello"
+fun greeting(): String = "Hello there"
