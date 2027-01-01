@@ -1,0 +1,11 @@
+name: Check
+on:
+  pull_request:
+jobs:
+  check:
+    permissions:
+      contents: read
+      issues: write
+    uses: dev-marzahn/conventions/.github/workflows/kotlin-check.yml@3810350225fdf2d3e89c6971c32ed4d6e69e7352
+    with:
+      working-directory: player

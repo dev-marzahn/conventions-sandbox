@@ -1,0 +1,8 @@
+modules:
+  - clock
+  - greeting
+  - plugins/*
+  - testing
+
+plugins:
+  - //plugins/test-tiers
