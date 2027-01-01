@@ -20,7 +20,7 @@ jobs:
     permissions:
       actions: read
       contents: read
-    uses: dev-marzahn/conventions/.github/workflows/promote-nightly.yml@88c139fff1a7223e465085f937ec7490ab8e8124
+    uses: dev-marzahn/conventions/.github/workflows/promote-nightly.yml@111.1.0
     with:
       version: ${{ inputs.version }}
       nightly: ${{ inputs.nightly }}
@@ -29,7 +29,7 @@ jobs:
     needs: check
     permissions:
       contents: read
-    uses: dev-marzahn/conventions/.github/workflows/kotlin-android-apk.yml@88c139fff1a7223e465085f937ec7490ab8e8124
+    uses: dev-marzahn/conventions/.github/workflows/kotlin-android-apk.yml@111.1.0
     with:
       app-name: conventions-sandbox
       module: app
@@ -48,7 +48,7 @@ jobs:
       contents: write
       id-token: write
       attestations: write
-    uses: dev-marzahn/conventions/.github/workflows/publish-promotion.yml@88c139fff1a7223e465085f937ec7490ab8e8124
+    uses: dev-marzahn/conventions/.github/workflows/publish-promotion.yml@111.1.0
     with:
       commit: ${{ needs.check.outputs.commit }}
       version: ${{ needs.check.outputs.version }}

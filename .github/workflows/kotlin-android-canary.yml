@@ -14,13 +14,13 @@ jobs:
   version:
     permissions:
       contents: read
-    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@98c3dd84ba187632c103ce40129393f1cd88fb52
+    uses: dev-marzahn/conventions/.github/workflows/prerelease-version.yml@111.1.0
 
   apk:
     needs: version
     permissions:
       contents: read
-    uses: dev-marzahn/conventions/.github/workflows/kotlin-android-apk.yml@98c3dd84ba187632c103ce40129393f1cd88fb52
+    uses: dev-marzahn/conventions/.github/workflows/kotlin-android-apk.yml@111.1.0
     with:
       app-name: conventions-sandbox
       module: app
@@ -36,7 +36,7 @@ jobs:
   smoke:
     permissions:
       contents: read
-    uses: dev-marzahn/conventions/.github/workflows/kotlin-smoke.yml@98c3dd84ba187632c103ce40129393f1cd88fb52
+    uses: dev-marzahn/conventions/.github/workflows/kotlin-smoke.yml@111.1.0
     with:
       channel: canary
       application-id: dev.marzahn.conventions.sandbox.kotlin
@@ -49,7 +49,7 @@ jobs:
     if: needs.apk.outputs.built == 'true'
     permissions:
       contents: write
-    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@98c3dd84ba187632c103ce40129393f1cd88fb52
+    uses: dev-marzahn/conventions/.github/workflows/publish-prerelease.yml@111.1.0
     with:
       channel: canary
       built-version: ${{ needs.version.outputs.version }}
