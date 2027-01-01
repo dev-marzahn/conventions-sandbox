@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:label="Conventions sandbox">
+    <application android:label="Kotlin sandbox">
         <activity
             android:name=".MainActivity"
             android:exported="true">
