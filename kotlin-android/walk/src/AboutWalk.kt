@@ -7,6 +7,7 @@ import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import java.util.regex.Pattern
 import org.junit.Test
 
 private const val APP = "dev.marzahn.conventions.sandbox.kotlin"
@@ -20,7 +21,7 @@ class AboutWalk {
     fun showsTheVersionWithTheLightsOn() {
         openApp()
         find(By.text("About")).click()
-        find(By.textStartsWith("Version ").textEndsWith("lights on"))
+        find(By.text(Pattern.compile("Version .+, lights on")))
     }
 
     private fun openApp() {
