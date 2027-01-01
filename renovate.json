@@ -1,3 +1,0 @@
-{
-  "extends": ["github>dev-marzahn/conventions-sandbox:preset.json#toolchain-app"]
-}

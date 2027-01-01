@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Keeps a consumer on the latest conventions release: the catalog, plugins, rules, workflow refs and the Gradle wrapper move together in one pull request. Moves the pins of the Kotlin Toolchain fork in ./kotlin and ./kotlin.bat, and the libraries in its module files. Offers no compat build of kotlinx-datetime, which is for libraries that still need its old API.",
+  "description": "Keeps a consumer on the latest conventions release: the catalog, plugins, rules, workflow refs and the Gradle wrapper move together in one pull request. For an app on the Kotlin Toolchain fork, also moves the fork's pins in kotlin and kotlin.bat and the libraries in the module files. Offers no compat build of kotlinx-datetime, which is for libraries that still need its old API.",
   "customDatasources": {
     "conventions-gradle": {
       "defaultRegistryUrlTemplate": "https://cdn.jsdelivr.net/gh/dev-marzahn/conventions@latest/gradle-version.txt",
@@ -65,7 +65,7 @@
       "customType": "regex",
       "managerFilePatterns": ["/(^|/)(module|project)\\.yaml$/", "/\\.module-template\\.yaml$/"],
       "matchStrings": [
-        "(?:[-:][ \\t]+|[\\[{,]\\s*)['\"]?(?<depName>[A-Za-z0-9_][\\w.-]*:[A-Za-z0-9_][\\w.-]*):(?<currentValue>[0-9][^\\s:@'\"#,\\]}]*)"
+        "(?:[-:][ \\t]+|[\\[{,]\\s*)['\"]?(?<depName>[A-Za-z0-9_][\\w.-]*:[A-Za-z0-9_][\\w.-]*):(?<currentValue>v?[0-9][^\\s:@'\"#,\\]}]*)"
       ],
       "datasourceTemplate": "maven"
     },
