@@ -1,0 +1,16 @@
+product: android/app
+
+settings:
+  android:
+    namespace: dev.marzahn.conventions.sandbox.kotlin
+    applicationId: dev.marzahn.conventions.sandbox.kotlin
+    minSdk: 26
+
+variants:
+  smoke:
+    basedOn: release
+    signing: debug
+
+plugins:
+  app-version: enabled
+  feature-flags: enabled

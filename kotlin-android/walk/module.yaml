@@ -1,0 +1,11 @@
+product: android/test
+testedApp: ../app
+
+dependencies:
+  - $conventions.androidx.test.runner
+  - $conventions.androidx.test.uiautomator
+
+settings:
+  android:
+    namespace: dev.marzahn.conventions.sandbox.kotlin.walk
+    minSdk: 26
